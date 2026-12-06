@@ -10,17 +10,17 @@
 `infer/webgui/` 的 WASM 产物原封搬过来运行，**不改动 Nano 仓库任何文件**。
 
 ```
-index.html                    站点首页：<div id="nano-host"> 掌机界面 +
+index.html                    站点首页：<div id="llos_host"> 掌机界面 +
                               依赖脚本（见文件尾，全部指向 ./linglong/wasm/）
 linglong/
   app/ icon/ wallpaper/       P0 业务资源（启动必需，每次刷新全量重取，约 7.7MB）
   dict/ ebook/ …              P1 业务数据（点「资源」按钮才拉；任意目录名都会被自动登记）
   wasm/
-    nano_page.css             掌机界面样式（选择器全部带 #nano-host 前缀；掌机区 320px 宽，
+    llos_host.css             掌机界面样式（选择器全部带 #llos_host 前缀；掌机区 320px 宽，
                               画布 CSS 尺寸 320×240 = 帧缓冲 1:1）
-    nano_page.js              页面胶水层（源自 infer/webgui/index.html 的内联 <script>）
-    nano_gui.js               emscripten 产物（首次显示首页时才按需插入）
-    nano_gui.wasm             掌机操作系统本体（约 5.4MB）
+    llos_host.js              页面胶水层（源自 infer/webgui/index.html 的内联 <script>）
+    llos_gui.js               emscripten 产物（首次显示首页时才按需插入）
+    llos_gui.wasm             掌机操作系统本体（约 5.4MB）
     loader.js                 资源清单挂载（WASM 下载进度 + 业务资源拉取）+ 兼容符号链接
     vfs.js                    资源面板的虚拟文件系统逻辑层
     store.js                  浏览器本地存储层（IndexedDB）
@@ -73,14 +73,14 @@ python3 linglong/wasm/gen_manifest.py    # 重新生成 linglong/manifest.json�
 2026-11-21 起这两件事彻底分开，各管一枚按钮——以前两个脚本抢同一枚 `#dl-btn` 的文案与
 置灰状态，会出现「模型根本没下却显示已就绪、置灰后点不动」的假状态。
 
-### 「资源」（`#dl-btn`，nano_page.js）
+### 「资源」（`#dl-btn`，llos_host.js）
 
 只做一件事：把**站点目录里确实存在**的 p2 业务资源（`manifest.json` 里 `priority=2`
 的条目）拉进 MEMFS + IndexedDB。
 
 * 状态判定基于事实，不看计数器：每个文件都去 MEMFS / IndexedDB 核对**尺寸**；
 * **分级规则（自动发现，不用改脚本）**：`linglong/` 里除 `app/` `icon/` `wallpaper/`
-  （P0）与掌机自身的运行时代码/清单/文档（`*.js` `nano_gui.wasm` `manifest.json`
+  （P0）与掌机自身的运行时代码/清单/文档（`*.js` `llos_gui.wasm` `manifest.json`
   `README.md` …）之外，**任何目录或文件都算 P1**（`gen_manifest.py` 自动登记为
   `priority: 2`）；`llm/` 例外——它是 P2，只从 HuggingFace 拉。
 * 本站**当前 P1 = 0 个文件**（`linglong/` 里只有 P0 与运行时代码），所以按钮显示
@@ -140,7 +140,7 @@ p1 的「残骸清空」，否则每次加载都会把模型从 IndexedDB 删掉
 4. **去掉状态行与操作提示行**：原页面屏幕下方有两行文字（「● 运行中 · N fps」与键鼠提示），
    本站不再显示 —— 界面是「屏幕 + ESC/姿态/资源/拉取 LLM/资源管理 五枚按钮」
    （共五枚，必要时自动换行）。状态文案仍由
-   胶水层写入（`nano_page.js` 里给 `#status` 换成空吸器），只有「中止/失败」类消息会打到
+   胶水层写入（`llos_host.js` 里给 `#status` 换成空吸器），只有「中止/失败」类消息会打到
    浏览器控制台，便于排查。
 5. **键盘归属**：只有当掌机可见且「焦点在画布上」或「鼠标停在掌机上」时才接管
    方向键 / 回车 / Esc / 数字键，否则键盘留给站点页面（滚动、导航）——
@@ -150,23 +150,23 @@ p1 的「残骸清空」，否则每次加载都会把模型从 IndexedDB 删掉
 
 ## 更新 Nano 部分文件时
 
-`nano_page.js` 源自 `infer/webgui/index.html` 的内联脚本（**整段同步**，含它的滚轮
+`llos_host.js` 源自 `infer/webgui/index.html` 的内联脚本（**整段同步**，含它的滚轮
 三通道逻辑：GUI 平滑通道 / 未认领 App 的合成手指 / 已认领 App 的原生通道），
-`loader.js` / `vfs.js` / `store.js` / `nano_gui.*` 直接拷贝。
+`loader.js` / `vfs.js` / `store.js` / `llos_gui.*` 直接拷贝。
 
 重新拷贝时请保留下列**站点集成改动**：
 
-* `nano_page.js`：文件头 ①②③④ 四处（资源根 `NANO_MANIFEST_URL` / `NANO_FILES_BASE_URL` /
+* `llos_host.js`：文件头 ①②③④ 四处（资源根 `NANO_MANIFEST_URL` / `NANO_FILES_BASE_URL` /
   `resRoot`；`locateFile`；`#status` 空吸器；画布 `gesturestart`/`dblclick`；
   `reportKey` 的 `nanoKeyboardActive()` 门控；`fmFetchDefault` 的路径前缀；
   文件尾「首页嵌入」整段）；
 * `loader.js`：`NANO_LEGACY_ROOT` 段（新资源根 + `linglong` 兼容符号链接）；
-* `nano_page.css`：`#nano-host` 前缀、320px 定宽、`content-box` 画布与覆盖式加载面板。
+* `llos_host.css`：`#llos_host` 前缀、320px 定宽、`content-box` 画布与覆盖式加载面板。
 
 同步命令（在站点仓库根目录，目标全部是 `linglong/`）：
 
 ```bash
-cp  ../Nano/infer/webgui/{nano_gui.js,nano_gui.wasm} linglong/
+cp  ../Nano/infer/webgui/{llos_gui.js,llos_gui.wasm} linglong/
 cp  ../Nano/infer/webgui/{store.js,vfs.js} linglong/
 rsync -a --delete ../Nano/infer/app/ linglong/app/   # 会删掉 linglong/app/ideasmd.scm，记得再拷回来
 # 或者只拷改动过的 App 文件：cp ../Nano/infer/app/markdown.scm linglong/app/

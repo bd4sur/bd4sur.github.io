@@ -1,11 +1,11 @@
 "use strict";
 // ============================================================================
-// nano_page.js —— 本站首页内嵌的「Nano 掌机（WebAssembly）」页面胶水层
+// llos_host.js —— 本站首页内嵌的「Nano 掌机（WebAssembly）」页面胶水层
 //
 // 来源：infer/webgui/index.html（Nano 仓库）里的内联 <script>，整段搬过来，只做了
 // 下面这几处**站点集成**改动（业务逻辑、协议、注释一律原样保留）：
 //   ① 资源根换成 /home/bd4sur/bd4sur.github.io（原为 /home/bd4sur/linglong）：
-//      掌机运行时代码（本文件、nano_gui.*、manifest.json…）都在 ./linglong/wasm/ 下，
+//      掌机运行时代码（本文件、llos_gui.*、manifest.json…）都在 ./linglong/wasm/ 下，
 //      业务数据在 ./linglong/（app/ icon/ wallpaper/ = P0，其余目录 = P1）；
 //      按「站点根目录 = 资源根」镜像（掌机内路径 /home/bd4sur/bd4sur.github.io/linglong/…）；
 //      wasm 产物里 PLATFORM_ROOT_DIR 是编译期常量，故由 loader.js 建一条 MEMFS
@@ -13,7 +13,7 @@
 //   ② 键盘只在「掌机界面获得焦点/鼠标停在上面」时才接管 —— 本站其它页面要正常
 //      用方向键/空格滚动，不能被全局 keydown 抢走；
 //   ③ gesturestart/dblclick 的 preventDefault 从 document 收到画布上（同上）；
-//   ④ 末尾追加「首页嵌入」逻辑：把 #nano-host 放进/搬出首页位置（按 SPA 路由切换
+//   ④ 末尾追加「首页嵌入」逻辑：把 #llos_host 放进/搬出首页位置（按 SPA 路由切换
 //      显示），离开首页时暂停 wasm 主循环（状态保留），回来继续。
 //
 // 原文件头注释（保留）：
@@ -321,7 +321,7 @@ function nanoMicRead(ptr, samples) {
   return samples;
 }
 
-// ---------------- Emscripten Module 配置（先于 nano_gui.js 加载） ----------------
+// ---------------- Emscripten Module 配置（先于 llos_gui.js 加载） ----------------
 // 资源外置挂载（不打进 .data）：runtime 就绪后按 manifest.json 清单从本服务器
 // 拉取业务资源写入 MEMFS（路径与 PLATFORM_ROOT_DIR=/home/bd4sur/linglong 一致）；
 // 优先级 1（图标/壁纸/app 源码等启动必需）就绪后才 callMain 启动；其余一切
@@ -381,7 +381,7 @@ async function nanoWasmDeclaredSize(url) {
 function wasmInstantiateWithProgress(imports, successCallback) {
   (async () => {
     try {
-      const url = (Module.locateFile) ? Module.locateFile("nano_gui.wasm") : "nano_gui.wasm";
+      const url = (Module.locateFile) ? Module.locateFile("llos_gui.wasm") : "llos_gui.wasm";
       const declared = await nanoWasmDeclaredSize(url);   // 真实（未压缩）字节数，0 = 未知
       if (declared > 0) {
         setBar(wasmBar, 0, false);
@@ -417,7 +417,7 @@ function wasmInstantiateWithProgress(imports, successCallback) {
 var Module = {
   canvas: null, // 不使用 emscripten 内建 canvas 集成（自绘）
   // 站点集成：emscripten 默认按 document.currentScript 推断脚本目录，动态插入时可能为空，
-  // 这里显式给出产物目录（nano_gui.wasm 与本脚本同在 ./linglong/wasm/ 下）
+  // 这里显式给出产物目录（llos_gui.wasm 与本脚本同在 ./linglong/wasm/ 下）
   locateFile: (path) => "./linglong/wasm/" + path,
   noInitialRun: true, // main 由本页在阶段1资源就绪后手动 callMain
   instantiateWasm: wasmInstantiateWithProgress,
@@ -1968,7 +1968,7 @@ window.addEventListener("resize", () => { if (fmTree && resPanel.classList.conta
 // ============================================================================
 // 站点集成：掌机在首页的出现/退场
 // ----------------------------------------------------------------------------
-// index.html 里 #nano-host 常驻在 .Main 中（首页正文区之前，即原来封面图的位置），
+// index.html 里 #llos_host 常驻在 .Main 中（首页正文区之前，即原来封面图的位置），
 // 由这里按 SPA 路由切换显隐。为什么不把它放进 index 模板：
 //   · SPA 每次换页都会重写 .SPA_MAIN_CONTAINER 的 innerHTML，画布会被换掉 ——
 //     而 wasm 只认自己最初拿到的那块画布（Module._nano_canvas_ctx），
@@ -1976,7 +1976,7 @@ window.addEventListener("resize", () => { if (fmTree && resPanel.classList.conta
 //   · 常驻容器 = 掌机状态（当前 App、滚动位置、MEMFS 文件）在切页后原样保留；
 //   · 离开首页时暂停 wasm 主循环，别在别的页面上空转吃 CPU。
 // ============================================================================
-const nanoHost = document.getElementById("nano-host");
+const nanoHost = document.getElementById("llos_host");
 // 首帧上屏前先铺白底：2D 上下文是 alpha:false，位图初始为全黑，加载期会露出一块黑板。
 try { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); } catch (e) {}
 let nanoLoopPaused = false;
@@ -2031,12 +2031,12 @@ function nanoRequestRuntime() {
   if (nanoRuntimeRequested) return;
   nanoRuntimeRequested = true;
   const s = document.createElement("script");
-  s.src = "./linglong/wasm/nano_gui.js";
+  s.src = "./linglong/wasm/llos_gui.js";
   s.async = false;
   s.onerror = () => {
     nanoRuntimeRequested = false;
     const t = document.getElementById("wasm-text");
-    if (t) t.textContent = "程序：下载失败（nano/nano_gui.js）";
+    if (t) t.textContent = "程序：下载失败（nano/llos_gui.js）";
   };
   document.body.appendChild(s);
 }

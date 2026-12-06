@@ -1,7 +1,7 @@
 // loader.js —— Nano-WASM-GUI 加载器：WASM 二进制下载进度 + 业务资源外置挂载
 //
 // 职责：
-//   1. 自带进度地下载 nano_gui.wasm（Module.instantiateWasm 覆盖在 index.html 中调用
+//   1. 自带进度地下载 llos_gui.wasm（Module.instantiateWasm 覆盖在 index.html 中调用
 //      nanoFetchWithProgress；emscripten 默认的流式实例化不暴露进度，故接管）；
 //   2. 运行时资源挂载：manifest.json → 建目录 → 按优先级分两类处理（见下）；
 //   3. 浏览器本地存储（store.js，IndexedDB）作为 p2 缓存与用户自建文件的落点。
@@ -192,7 +192,7 @@ async function nanoPurgeP1(opts, stalePaths) {
 // 掌机内看到的路径 = 站点路径，即 /home/bd4sur/bd4sur.github.io/linglong/…。
 // 因为 wasm 侧所有路径都写成 PLATFORM_ROOT_DIR + "/…" ，这里把它的老路径
 // /home/bd4sur/linglong 用 MEMFS 符号链接指到 <resRoot>/linglong —— 于是不需要
-// 重新构建 nano_gui.wasm，也不必改动 Nano 上游任何文件。
+// 重新构建 llos_gui.wasm，也不必改动 Nano 上游任何文件。
 var NANO_LEGACY_ROOT = "/home/bd4sur/linglong";
 
 // 站点集成：玲珑的 LLM 模型是**用户级可选数据** —— 由首页「资源」按钮（#dl-btn，

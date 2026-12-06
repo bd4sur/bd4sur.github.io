@@ -11,7 +11,7 @@
     <link rel="stylesheet" type="text/css" href="./style/markdown.css" charset="utf-8"/>
     <link rel="stylesheet" type="text/css" href="./style/highlight/vs.css" charset="utf-8"/>
     <link rel="stylesheet" type="text/css" href="./style/jquery.fancybox.css" charset="utf-8"/>
-    <link rel="stylesheet" type="text/css" href="./linglong/wasm/nano_page.css" charset="utf-8"/>
+    <link rel="stylesheet" type="text/css" href="./linglong/wasm/llos_host.css" charset="utf-8"/>
     <title>BD4SUR 业余无线电台</title>
 </head>
 <body>
@@ -76,14 +76,14 @@
         </div>
 
         <!--首页：玲珑掌机（WebAssembly 运行掌机操作系统，原封面图位置）-->
-        <div id="nano-host">
+        <div id="llos_host">
             <div id="wrap">
-                <!-- 屏幕区 = 画布 + 覆盖在画布上的加载进度（加载完由 nano_page.js 隐藏，
+                <!-- 屏幕区 = 画布 + 覆盖在画布上的加载进度（加载完由 llos_host.js 隐藏，
                     见 onP1Ready 里的 loadPanel.style.display = "none"） -->
                 <div id="screen-box">
                 <canvas id="screen" width="320" height="240" tabindex="0"></canvas>
                 <div id="load-panel">
-                    <div class="load-title">玲珑掌机 · 正在启动…</div>
+                    <div class="load-title">玲珑操作系统 LLOS · 正在启动…</div>
                     <div class="load-row">
                     <div class="load-text" id="wasm-text">程序：等待下载…</div>
                     <div class="bar"><div id="wasm-bar" class="indet"></div></div>
@@ -190,7 +190,7 @@
             mask-composite: intersect;">
     </div> -->
 
-    <!-- 封面图位置已由「Nano 掌机」（.Main 里的 #nano-host，见上方）顶替：
+    <!-- 封面图位置已由「Nano 掌机」（.Main 里的 #llos_host，见上方）顶替：
          掌机是本页的常驻节点（不进模板），只在首页显示，切页后系统状态原样保留。 -->
 
     <details>
@@ -329,7 +329,7 @@ MathJax = { tex: { inlineMath: [["$", "$"]] } };
 <script src="./linglong/wasm/store.js"></script>
 <script src="./linglong/wasm/vfs.js"></script>
 <script src="./linglong/wasm/loader.js"></script>
-<script src="./linglong/wasm/nano_page.js"></script>
+<script src="./linglong/wasm/llos_host.js"></script>
 <script src="./linglong/wasm/dl_models.js"></script>
 
 </body>

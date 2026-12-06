@@ -15,7 +15,7 @@
         排除两类（它们不是“业务资源”，不进清单）：
           · `linglong/wasm/` 整个目录：掌机运行时代码、清单与文档
           （manifest.json、gen_manifest.py、loader.js、nano_page.js/.css、
-          nano_gui.js/.wasm、store.js、vfs.js、dl_models.js、README.md）；
+          llos_gui.js/.wasm、store.js、vfs.js、dl_models.js、README.md）；
           · `llm/`：那是 P2（远端 HuggingFace 模型），永远不从站点拉。
   P2  = `linglong/llm/` 的两个模型权重 → 不在本清单里，由 `resources.js`/`dl_models.js`
         从 HuggingFace 下载并写 MEMFS + IndexedDB。
@@ -45,7 +45,7 @@ P0_EXTRA = ("markdown/ideas.md",)              # 站点根下的文档（P0，�
 RUNTIME_DIR = "wasm"
 # 这些顶层目录同样不算 P1：llm/ 是 P2（远端 HuggingFace 模型，永远不从站点拉）
 P2_ONLY_SUBDIRS = ("llm",)
-# 清单就写在运行时代码目录里（与 nano_page.js 的 NANO_MANIFEST_URL 对应）
+# 清单就写在运行时代码目录里（与 llos_host.js 的 NANO_MANIFEST_URL 对应）
 OUT = os.path.join(SITE_ROOT, DATA_DIR, RUNTIME_DIR, "manifest.json")
 
 

@@ -46,7 +46,7 @@
     },
   ];
   const REL_DIR = "linglong/llm";                       // manifest 风格相对路径（也是 IndexedDB 键前缀）
-  const DEFAULT_ROOT = "/home/bd4sur/bd4sur.github.io"; // 掌机内的资源根（与 nano_page.js 一致）
+  const DEFAULT_ROOT = "/home/bd4sur/bd4sur.github.io"; // 掌机内的资源根（与 llos_host.js 一致）
   const HEAD_TIMEOUT_MS = 4000;
 
   const llmBtn = document.getElementById("llm-btn");
@@ -277,13 +277,13 @@
 
   // ---- 「已下载过」再点：先弹确认框 -----------------------------------------
   // 只在“已经有模型可用”（MEMFS 到位或 IndexedDB 已缓存）时才问；从没下过就直接下，
-  // 不给人添一道多余的确认。样式与掌机其它模态框一致（#nano-host 作用域内的白卡片）。
+  // 不给人添一道多余的确认。样式与掌机其它模态框一致（#llos_host 作用域内的白卡片）。
   let asking = false;                 // 确认框开着：挡住重复点击
   let modalEl = null;
 
   function buildModal() {
     if (modalEl) return modalEl;
-    const host = document.getElementById("nano-host") || document.body;
+    const host = document.getElementById("llos_host") || document.body;
     const el = document.createElement("div");
     el.id = "llm-modal";
     el.setAttribute("role", "dialog");
